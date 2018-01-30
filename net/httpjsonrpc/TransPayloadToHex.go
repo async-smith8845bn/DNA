@@ -4,7 +4,7 @@ import (
 	. "github.com/Ontology/common"
 	"github.com/Ontology/core/asset"
 	. "github.com/Ontology/core/contract"
-	. "github.com/Ontology/core/transaction"
+	tx "github.com/Ontology/core/transaction"
 	"github.com/Ontology/core/transaction/payload"
 	"bytes"
 )
@@ -75,6 +75,15 @@ type DataFileInfo struct {
 	Issuer   IssuerInfo
 }
 
+type Claim struct {
+	Claims []*UTXOTxInput
+}
+
+type UTXOTxInput struct {
+	ReferTxID          string
+	ReferTxOutputIndex uint16
+}
+
 type PrivacyPayloadInfo struct {
 	PayloadType uint8
 	Payload     string
@@ -82,7 +91,7 @@ type PrivacyPayloadInfo struct {
 	EncryptAttr string
 }
 
-func TransPayloadToHex(p Payload) PayloadInfo {
+func TransPayloadToHex(p tx.Payload) PayloadInfo {
 	switch object := p.(type) {
 	case *payload.BookKeeping:
 		obj := new(BookKeepingInfo)
@@ -155,6 +164,15 @@ func TransPayloadToHex(p Payload) PayloadInfo {
 		obj.Note = object.Note
 		obj.Issuer.X = object.Issuer.X.String()
 		obj.Issuer.Y = object.Issuer.Y.String()
+		return obj
+	case *payload.Claim:
+		obj := new(Claim)
+		for _, v := range object.Claims {
+			item := new(UTXOTxInput)
+			item.ReferTxID = ToHexString(v.ReferTxID.ToArray())
+			item.ReferTxOutputIndex = v.ReferTxOutputIndex
+			obj.Claims = append(obj.Claims, item)
+		}
 		return obj
 	}
 	return nil
